@@ -1,0 +1,29 @@
+Generate a {{ weeks }}-week training plan for the athlete described in the context.
+
+The plan should:
+1. Follow proper periodization (base → build → peak → taper)
+2. Use the athlete's VDOT to set appropriate pace zones
+3. Progress weekly volume by no more than 10%
+4. Include variety: easy runs, long runs, threshold, intervals, repetition
+5. Schedule recovery appropriately
+6. Vary workout methods to prevent monotony
+
+Return a JSON object with this structure:
+{
+  "weeks": [
+    {
+      "week_number": 1,
+      "phase": "base",
+      "workouts": [
+        {
+          "day": 1,
+          "type": "easy|long|recovery|marathon|threshold|interval|repetition|rest",
+          "method": "standard|hill|fartlek|progression|cruise|yasso|tempo_run|track|strides",
+          "distance_meters": 8000,
+          "pace_zone": "easy",
+          "notes": "Easy aerobic run"
+        }
+      ]
+    }
+  ]
+}

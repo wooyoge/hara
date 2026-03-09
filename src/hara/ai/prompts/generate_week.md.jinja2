@@ -1,0 +1,70 @@
+Generate a 7-day training plan starting from {{ start_date }}.
+
+{% if athlete.language == "zh" %}
+**IMPORTANT: You MUST respond in Chinese (简体中文). All notes must be in Chinese.**
+{% endif %}
+
+## Athlete
+- Name: {{ athlete.name }}
+- Current VDOT: {{ athlete.current_vdot }}
+- VO2 Max: {{ athlete.vo2_max }} ml/kg/min
+- Max HR: {{ athlete.max_hr }} bpm
+
+## Recent Activities (last 7 days)
+{% for activity in recent_activities %}
+- {{ activity.date }}: {{ activity.distance_meters/1000 }}km, pace {{ "%.2f"|format(activity.avg_pace_mps) }}m/s
+  {% if activity.rpe %}RPE: {{ activity.rpe }}/10{% endif %}
+  {% if activity.training_load_tss %}TSS: {{ activity.training_load_tss }}{% endif %}
+{% endfor %}
+
+### Training Load Summary
+- Total TSS (7 days): {{ total_tss }}
+- Average RPE: {{ "%.1f"|format(avg_rpe) }}
+- Completion rate: {{ "%.0f"|format(completion_rate) }}% (planned vs actual)
+
+### Training Quality Analysis
+{% if avg_recovery_hr %}
+- Avg Recovery HR: {{ "%.0f"|format(avg_recovery_hr) }} bpm ↓ (target: >15)
+{% endif %}
+{% if avg_aerobic_te %}
+- Avg Training Effect: Aerobic {{ "%.1f"|format(avg_aerobic_te) }}
+{% endif %}
+{% if z12_pct is defined %}
+- HR Zone Distribution:
+  * Z1-Z2: {{ "%.0f"|format(z12_pct) }}% (target: 80%)
+  * Z3: {{ "%.0f"|format(z3_pct) }}% (target: <10%)
+  * Z4-Z5: {{ "%.0f"|format(z45_pct) }}% (target: 20%)
+  * {% if z3_pct > 30 %}⚠️ Z3 too high, violates 80/20 rule{% elif z12_pct < 70 %}⚠️ Easy runs not easy enough{% else %}✅ Intensity distribution good{% endif %}
+{% endif %}
+
+**AI Adjustment Guide:**
+- If Z3 >30%: Slow down easy runs by 30s/km next week
+- If avg recovery HR <12: Schedule deload week (-30% volume)
+- If avg training effect >3.5: Schedule recovery week
+
+## Recent Health (last 7 days)
+{% for h in health %}
+- {{ h.date }}: HR {{ h.resting_hr }}, HRV {{ h.hrv }}, Stress {{ h.stress_level }}
+{% endfor %}
+
+## Goal
+- Race: {{ goal.race_type }}
+- Target VDOT: {{ goal.target_vdot }}
+- Weeks to Race: {{ goal.weeks_to_race }}
+
+Weekly structure: 3-4 easy/recovery runs, 1 long run, 1-2 quality workouts (threshold/interval/repetition/marathon), 1-2 rest days.
+
+Vary workout methods to prevent monotony:
+- If last interval was track-based, consider hill repeats this week
+- Mix tempo runs with cruise intervals
+- Add strides to easy runs occasionally
+
+Return 7 workouts in JSON:
+```json
+{
+  "workouts": [
+    {"day": 1, "type": "easy", "method": "standard", "distance_meters": 8000, "pace_zone": "easy", "notes": "..."},
+    {"day": 2, "type": "rest", "method": "standard", "distance_meters": 0, "pace_zone": "easy", "notes": "..."}
+  ]
+}
+```

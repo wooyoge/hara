@@ -1,0 +1,35 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.env
+.venv
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+*.db
+*.sqlite
+
+# Sensitive local data
+.hara/
+
+# IDE files
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.swo
+
+# Additional Python
+*.sqlite3
+*.db-journal
+*.eggs/
+pip-log.txt
+
+# Logs
+*.log
+.env.local

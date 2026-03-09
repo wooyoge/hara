@@ -1,0 +1,25 @@
+## Athlete Profile
+- Name: {{ athlete.name }}
+- Current VDOT: {{ athlete.current_vdot }}
+- VO2 Max: {{ athlete.vo2_max }}
+- Max HR: {{ athlete.max_hr }} bpm
+- Resting HR: {{ athlete.resting_hr }} bpm
+- HR Reserve: {{ athlete.max_hr - athlete.resting_hr if athlete.resting_hr else 'N/A' }} bpm
+
+## Goal
+- Race: {{ goal.race_type }}
+- Target Time: {{ goal.target_time }}
+- Race Date: {{ goal.race_date }}
+- Weeks to Race: {{ goal.weeks_to_race }}
+- Target VDOT: {{ goal.target_vdot }}
+
+## Recent Training History
+{% for activity in recent_activities %}
+- {{ activity.date }}: {{ activity.distance_meters }}m in {{ activity.duration_seconds }}s (avg HR: {{ activity.avg_hr }})
+{% endfor %}
+
+## Current Health Status
+- Resting HR: {{ health.resting_hr }}
+- HRV: {{ health.hrv }}
+- Stress Level: {{ health.stress_level }}
+- Sleep Quality: {{ sleep.quality_score }}

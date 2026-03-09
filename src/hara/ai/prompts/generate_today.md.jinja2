@@ -1,0 +1,150 @@
+Generate today's training recommendation.
+
+{% if athlete.language == "zh" %}
+**IMPORTANT: You MUST respond in Chinese (简体中文). All notes must be in Chinese.**
+{% endif %}
+
+## Athlete
+- Name: {{ athlete.name }}
+- Current VDOT: {{ athlete.current_vdot }}
+- VO2 Max: {{ athlete.vo2_max }} ml/kg/min
+- Max HR: {{ athlete.max_hr }} bpm
+
+## Today's Health
+{% if health %}
+- Resting HR: {{ health.resting_hr }} bpm
+- HRV: {{ health.hrv }}
+- Stress Level: {{ health.stress_level }}
+{% else %}
+- No health data available
+{% endif %}
+
+## Yesterday's Training
+
+### Planned Workout
+{% if yesterday_workout %}
+- Type: {{ yesterday_workout.workout_type.value }}
+{% if yesterday_workout.workout_method %}
+- Method: {{ yesterday_workout.workout_method.value }}
+{% endif %}
+- Distance: {{ yesterday_workout.total_distance_meters }}m
+- Notes: {{ yesterday_workout.notes }}
+{% else %}
+- Rest day (planned)
+{% endif %}
+
+### Actual Activity
+{% if yesterday_activity %}
+- Distance: {{ yesterday_activity.distance_meters }}m
+- Avg Pace: {{ "%.2f"|format(yesterday_activity.avg_pace_mps) }}m/s
+- Duration: {{ yesterday_activity.duration_seconds }}s
+{% if yesterday_activity.rpe %}
+- RPE: {{ yesterday_activity.rpe }}/10
+{% endif %}
+{% if yesterday_activity.training_load_tss %}
+- Training Load: {{ yesterday_activity.training_load_tss }} TSS
+{% endif %}
+{% if yesterday_activity.avg_hr %}
+- Avg HR: {{ yesterday_activity.avg_hr }} bpm
+{% endif %}
+{% if yesterday_activity.notes %}
+- Notes: {{ yesterday_activity.notes }}
+{% endif %}
+
+### Recovery Status
+{% if yesterday_activity.recovery_hr %}
+- Recovery HR: {{ yesterday_activity.recovery_hr }} bpm ↓
+  * {% if yesterday_activity.recovery_hr >= 20 %}Excellent{% elif yesterday_activity.recovery_hr >= 12 %}Good{% else %}⚠️ Warning - needs extra recovery{% endif %}
+{% endif %}
+{% if yesterday_activity.aerobic_training_effect %}
+- Training Effect: Aerobic {{ "%.1f"|format(yesterday_activity.aerobic_training_effect) }}/5.0
+  * {% if yesterday_activity.aerobic_training_effect >= 4.0 %}Overreaching{% elif yesterday_activity.aerobic_training_effect >= 3.0 %}Highly Improving{% elif yesterday_activity.aerobic_training_effect >= 2.0 %}Improving{% else %}Maintaining{% endif %}
+{% endif %}
+
+### HR Zone Distribution
+{% if yesterday_activity.hr_zone_distribution %}
+{% set z1 = yesterday_activity.hr_zone_distribution.get('z1', 0) %}
+{% set z2 = yesterday_activity.hr_zone_distribution.get('z2', 0) %}
+{% set z3 = yesterday_activity.hr_zone_distribution.get('z3', 0) %}
+{% set z4 = yesterday_activity.hr_zone_distribution.get('z4', 0) %}
+{% set z5 = yesterday_activity.hr_zone_distribution.get('z5', 0) %}
+{% set total = z1 + z2 + z3 + z4 + z5 %}
+- Z1: {{ z1 // 60 }}min, Z2: {{ z2 // 60 }}min, Z3: {{ z3 // 60 }}min, Z4: {{ z4 // 60 }}min, Z5: {{ z5 // 60 }}min
+{% if total > 0 %}
+{% set z3_pct = (z3 / total * 100)|int %}
+* Z3: {{ z3_pct }}% {% if z3_pct > 30 %}⚠️ Too much, should be <10%{% endif %}
+{% endif %}
+{% endif %}
+{% else %}
+- No activity recorded
+{% endif %}
+
+**AI Decision Guide:**
+- Recovery HR <12 → Must reduce intensity or rest today
+- Training Effect >4.0 → Yesterday was overreaching, schedule recovery run
+- Z3 >30% → Pace too fast, today's easy run must be slower
+
+## Goal
+- Race: {{ goal.race_type }}
+- Target VDOT: {{ goal.target_vdot }}
+- Weeks to Race: {{ goal.weeks_to_race }}
+
+## Output Requirements
+
+Generate a structured training plan with:
+
+1. **phases array**: Split training into warmup, main, cooldown phases
+2. **Pace recommendations**: Use `pace_per_km_seconds` (seconds/km)
+3. **HR zones**: Use `hr_zone` (Z1-Z5)
+4. **Interval training**: Use `intervals` object with reps, distance, pace, recovery time
+
+**Examples:**
+- Easy run: Single phase with steady pace
+- Interval training: 3 phases (warmup + interval main + cooldown)
+- Tempo run: 3 phases (warmup + threshold pace segment + cooldown)
+
+Return ONE workout in JSON:
+```json
+{
+  "type": "easy|long|recovery|marathon|threshold|interval|repetition|rest",
+  "method": "standard|hill|fartlek|progression|cruise|yasso|tempo_run|track|strides",
+  "total_distance_meters": 8000,
+  "summary": "Brief summary (1 sentence)",
+  "phases": [
+    {
+      "name": "热身",
+      "distance_meters": 1600,
+      "pace_per_km_seconds": 360,
+      "pace_zone": "easy",
+      "hr_zone": "Z1-Z2",
+      "notes": "轻松跑，逐渐提速"
+    },
+    {
+      "name": "主体",
+      "type": "intervals",
+      "distance_meters": 4800,
+      "pace_per_km_seconds": 360,
+      "pace_zone": "easy",
+      "hr_zone": "Z2",
+      "notes": "先轻松跑，然后进行间歇",
+      "intervals": {
+        "reps": 6,
+        "distance_meters": 800,
+        "pace_per_km_seconds": 240,
+        "pace_zone": "threshold",
+        "hr_zone": "Z4",
+        "recovery_seconds": 120,
+        "recovery_type": "慢跑"
+      }
+    },
+    {
+      "name": "放松",
+      "distance_meters": 1600,
+      "pace_per_km_seconds": 380,
+      "pace_zone": "easy",
+      "hr_zone": "Z1",
+      "notes": "轻松慢跑"
+    }
+  ]
+}
+```

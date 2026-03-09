@@ -1,0 +1,23 @@
+Based on the athlete's current condition, adjust today's planned workout if needed.
+
+{% if athlete.language == "zh" %}
+**IMPORTANT: You MUST respond in Chinese (简体中文). All notes must be in Chinese.**
+{% endif %}
+
+## Planned Workout
+{{ planned_workout }}
+
+## Current Condition
+- Resting HR: {{ health.resting_hr }} (normal: {{ athlete.resting_hr }})
+- HRV: {{ health.hrv }}
+- Sleep Quality: {{ sleep.quality_score }}
+- Recent Training Load: {{ training_load }}
+
+If the athlete shows signs of fatigue (elevated RHR, low HRV, poor sleep), reduce intensity or volume.
+
+Return JSON:
+{
+  "adjusted": true/false,
+  "workout": { ... },
+  "reason": "explanation"
+}
