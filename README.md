@@ -44,12 +44,22 @@ cp .env.example .env
 # Edit .env with your credentials
 ```
 
-Required environment variables:
+Required environment variables (choose one AI provider):
+
+**Option A: OpenAI**
 ```env
 DATABASE_URL=postgresql://user:pass@localhost:5432/hara
+DEFAULT_LLM_PROVIDER=openai
 OPENAI_API_KEY=your_openai_api_key
 OPENAI_BASE_URL=https://api.openai.com/v1
-DEFAULT_LLM_PROVIDER=openai
+```
+
+**Option B: Claude**
+```env
+DATABASE_URL=postgresql://user:pass@localhost:5432/hara
+DEFAULT_LLM_PROVIDER=claude
+ANTHROPIC_API_KEY=your_anthropic_api_key
+ANTHROPIC_BASE_URL=https://api.anthropic.com
 ```
 
 4. Initialize database:
@@ -58,6 +68,18 @@ hara init
 ```
 
 ## Quick Start
+
+### Option A: Quick Setup (Recommended)
+```bash
+hara setup
+```
+This interactive command will guide you through:
+- Database initialization
+- Garmin connection (optional)
+- Athlete profile creation
+- Race goal setting
+
+### Option B: Step-by-Step Setup
 
 ### 1. Initialize Database
 ```bash
@@ -274,5 +296,3 @@ MIT License
 ## Acknowledgments
 
 - Jack Daniels' Running Formula for VDOT methodology
-- Garmin for FIT SDK and Connect API
-- OpenAI for GPT models

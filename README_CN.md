@@ -44,12 +44,22 @@ cp .env.example .env
 # 编辑 .env 填入你的凭据
 ```
 
-必需的环境变量：
+必需的环境变量（选择一个 AI 提供商）：
+
+**选项 A: OpenAI**
 ```env
 DATABASE_URL=postgresql://user:pass@localhost:5432/hara
+DEFAULT_LLM_PROVIDER=openai
 OPENAI_API_KEY=你的_openai_api_密钥
 OPENAI_BASE_URL=https://api.openai.com/v1
-DEFAULT_LLM_PROVIDER=openai
+```
+
+**选项 B: Claude**
+```env
+DATABASE_URL=postgresql://user:pass@localhost:5432/hara
+DEFAULT_LLM_PROVIDER=claude
+ANTHROPIC_API_KEY=你的_anthropic_api_密钥
+ANTHROPIC_BASE_URL=https://api.anthropic.com
 ```
 
 4. 初始化数据库：
@@ -58,6 +68,18 @@ hara init
 ```
 
 ## 快速开始
+
+### 方式 A: 快速设置（推荐）
+```bash
+hara setup
+```
+此交互式命令将引导你完成：
+- 数据库初始化
+- 佳明连接（可选）
+- 运动员档案创建
+- 比赛目标设定
+
+### 方式 B: 分步设置
 
 ### 1. 初始化数据库
 ```bash
@@ -274,5 +296,3 @@ MIT License
 ## 致谢
 
 - Jack Daniels' Running Formula 提供 VDOT 方法论
-- Garmin 提供 FIT SDK 和 Connect API
-- OpenAI 提供 GPT 模型
