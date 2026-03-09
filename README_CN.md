@@ -1,6 +1,6 @@
 # Hara
 
-[English](README.md) | 中文文档
+[English](README.md) | 中文
 
 基于 AI 的个性化跑步训练计划生成器，根据你的比赛目标和每日健康数据创建自适应训练计划。
 
@@ -88,19 +88,13 @@ hara sync --days 30
 
 ### 6. 生成训练计划
 
-**方式 A: 滚动生成（推荐）**
+**滚动生成（推荐）**
 ```bash
 # 生成今日训练（快速，约 5-10 秒）
 hara plan today
 
 # 生成本周计划（7 天）
 hara plan week
-```
-
-**方式 B: 完整计划生成**
-```bash
-# 生成完整的 N 周计划（较慢，长计划可能超时）
-hara plan generate
 ```
 
 ### 7. 查看训练计划
@@ -118,12 +112,7 @@ hara plan week
 hara plan list
 ```
 
-### 8. 导出训练到佳明
-```bash
-hara workout-export --output-dir ~/workouts
-```
-
-### 9. 上传训练到佳明日历
+### 8. 上传训练到佳明日历
 ```bash
 hara workout-upload
 ```

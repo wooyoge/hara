@@ -1,6 +1,6 @@
 # Hara
 
-[中文文档](README_CN.md) | English
+[中文](README_CN.md) | English
 
 An AI-driven personalized running training plan generator that creates adaptive training plans based on your race goals and daily fitness data.
 
@@ -88,19 +88,13 @@ hara sync --days 30
 
 ### 6. Generate Training Plan
 
-**Option A: Rolling Generation (Recommended)**
+**Rolling Generation (Recommended)**
 ```bash
 # Generate today's workout (fast, ~5-10s)
 hara plan today
 
 # Generate this week's plan (7 days)
 hara plan week
-```
-
-**Option B: Full Plan Generation**
-```bash
-# Generate complete N-week plan (slower, may timeout for long plans)
-hara plan generate
 ```
 
 ### 7. View Your Plan
@@ -118,12 +112,7 @@ hara plan week
 hara plan list
 ```
 
-### 8. Export Workout to Garmin
-```bash
-hara workout-export --output-dir ~/workouts
-```
-
-### 9. Upload Workout to Garmin Calendar
+### 8. Upload Workout to Garmin Calendar
 ```bash
 hara workout-upload
 ```
