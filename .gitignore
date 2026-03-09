@@ -36,3 +36,9 @@ pip-log.txt
 
 # Documentation (except READMEs)
 docs/
+
+# Tests
+tests/
+
+# Claude AI assistant
+.claude/
